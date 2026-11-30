@@ -11,7 +11,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
+  margin:0;color:var(--ink);
+  background:
+    radial-gradient(130% 90% at 50% -12%, rgba(255,255,255,.7), transparent 55%),
+    linear-gradient(180deg, #f8f5f0 0%, #f4f1ec 42%, #efeae1 100%);
   font-family:var(--sans);
   font-size:14px;letter-spacing:.02em;
   display:flex;flex-direction:column;height:100dvh;overflow:hidden;
@@ -27,18 +30,20 @@ body{
 
 /* ══ 液态玻璃 ══ */
 .lg{
-  background:rgba(255,255,255,.5);
-  backdrop-filter:blur(20px) saturate(1.6);
-  -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  background:
+    linear-gradient(112deg, transparent 22%, rgba(255,255,255,.55) 38%, transparent 56%),
+    rgba(255,255,255,.42);
+  backdrop-filter:blur(24px) saturate(1.8);
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);
   box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.75),
-    inset 0 -1px 1px rgba(255,255,255,.22),
-    0 4px 22px rgba(0,0,0,.06);
+    inset 0 1px 1px rgba(255,255,255,.9),
+    inset 0 -1px 1px rgba(255,255,255,.3),
+    0 4px 24px rgba(0,0,0,.07);
 }
 @supports (backdrop-filter: url("#liquid-glass")){
   .lg{
     backdrop-filter:url("#liquid-glass") saturate(1.35);
-    -webkit-backdrop-filter:blur(20px) saturate(1.6);
+    -webkit-backdrop-filter:blur(24px) saturate(1.8);
   }
 }
 
@@ -64,7 +69,9 @@ header h1{
   padding:8px 0 calc(8px + env(safe-area-inset-bottom));
   border-top:1px solid var(--line);
   flex:none;
+  transition:opacity .2s ease;
 }
+.bottom-nav.kb-open{display:none}
 .bottom-nav .nav-item{
   display:flex;flex-direction:column;align-items:center;gap:3px;
   font:inherit;background:none;border:0;color:var(--sub);
@@ -248,12 +255,19 @@ main::-webkit-scrollbar{display:none}
     --bg:#171615; --ink:#ddd8d0; --sub:#6b655c; --line:#2a2724; --fill:rgba(255,255,255,.06);
   }
   html{color-scheme:dark}
+  body{
+    background:
+      radial-gradient(130% 90% at 50% -12%, rgba(255,255,255,.06), transparent 55%),
+      linear-gradient(180deg, #1b1918 0%, #171615 42%, #141312 100%);
+  }
   .lg{
-    background:rgba(0,0,0,.38);
+    background:
+      linear-gradient(112deg, transparent 22%, rgba(255,255,255,.1) 38%, transparent 56%),
+      rgba(0,0,0,.34);
     box-shadow:
-      inset 0 1px 1px rgba(255,255,255,.12),
-      inset 0 -1px 1px rgba(255,255,255,.04),
-      0 4px 22px rgba(0,0,0,.5);
+      inset 0 1px 1px rgba(255,255,255,.14),
+      inset 0 -1px 1px rgba(255,255,255,.05),
+      0 4px 24px rgba(0,0,0,.5);
   }
   .msg .body code{color:#b5b0a8;background:rgba(255,255,255,.06)}
   .msg .body pre{background:rgba(255,255,255,.04);border-color:var(--line)}
