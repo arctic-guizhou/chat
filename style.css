@@ -136,7 +136,7 @@ main::-webkit-scrollbar{display:none}
 #composer.hide{display:none}
 .crow{display:flex;gap:10px;align-items:flex-end}
 #input{
-  flex:1;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);
+  flex:1;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);
   background:none;border:0;outline:none;resize:none;max-height:130px;
   padding:10px 2px;min-height:24px;
 }
@@ -195,7 +195,7 @@ main::-webkit-scrollbar{display:none}
   margin-bottom:8px;font-weight:500;text-transform:uppercase;
 }
 .row input,.row textarea{
-  width:100%;font:inherit;font-size:14.5px;color:var(--ink);background:none;
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:none;
   border:0;border-bottom:1px solid var(--line);outline:none;padding:10px 0;line-height:1.5;
   transition:border-color .15s;
 }
