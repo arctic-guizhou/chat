@@ -3,8 +3,6 @@
 (function(){
   if(document.getElementById('liquid-glass-filter')) return;
 
-  /* 真折射位移贴图：256x64 RGBA。这里走 blur 方案效果已够，暂不启用。 */
-
   // 滚动联动：让玻璃背后随滚动有轻微透出变化
   var main = document.querySelector('main');
   if(main){
@@ -20,15 +18,11 @@
     });
   }
 
-  /* 键盘弹出时藏起底部导航栏 */
+  /* 键盘弹出时藏起底部导航栏：聚焦输入框＝键盘弹出 */
   var nav = document.getElementById('bottomnav');
-  if(nav && window.visualViewport){
-    function check(){
-      var kbOpen = window.visualViewport.height < window.innerHeight * 0.82;
-      nav.classList.toggle('kb-open', kbOpen);
-    }
-    window.visualViewport.addEventListener('resize', check);
-    window.visualViewport.addEventListener('scroll', check);
-    check();
+  var input = document.getElementById('input');
+  if(nav && input){
+    input.addEventListener('focus', function(){ nav.classList.add('kb-open'); });
+    input.addEventListener('blur', function(){ nav.classList.remove('kb-open'); });
   }
 })();
