@@ -10,7 +10,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="IMG_0621.png">
 <link rel="icon" type="image/png" href="IMG_0621.png">
 <title>归舟</title>
-<link rel="stylesheet" href="style.css?v=10.8">
+<link rel="stylesheet" href="style.css?v=10.9">
+<link rel="stylesheet" href="reader.css?v=10.9">
 <link rel="stylesheet" href="coupon.css?v=10.6">
 <link rel="stylesheet" href="flip.css?v=9.6">
 </head>
@@ -18,8 +19,8 @@
 
 <div id="errbar"></div>
 
-<header>
-  <h1 id="brand">归舟<span id="ver">v10.8</span></h1>
+<header class="lg">
+  <h1 id="brand">归舟<span id="ver">v10.9</span></h1>
   <p class="subtitle">Still turning, even when you sleep.</p>
   <nav class="tabs" id="tabs">
     <button class="tab on" data-page="chat">对话</button>
@@ -145,6 +146,28 @@
     </div>
   </section>
 
+  <section class="page" id="page-read">
+    <div class="read-topbar">
+      <div class="read-title empty" id="read-title">还没有书</div>
+      <div class="read-progress" id="read-progress"></div>
+      <div class="read-actions">
+        <button id="read-clear">清掉</button>
+      </div>
+    </div>
+    <div class="read-body" id="read-body" style="display:none"></div>
+    <div class="read-empty" id="read-empty">
+      <div class="read-empty-icon">书</div>
+      <div class="read-empty-title">一起读点什么</div>
+      <div class="read-empty-sub">导入一本 txt，翻到哪儿我就陪你读到哪儿</div>
+      <button class="read-pick" id="read-pick">选一本书</button>
+    </div>
+    <div class="read-companion" id="read-companion" style="display:none">
+      <div class="label">归舟</div>
+      <div class="text"></div>
+    </div>
+    <input type="file" id="read-file" accept=".txt,.md,.markdown,text/plain" style="display:none">
+  </section>
+
 <script src="coupon.js?v=9.5"></script>
 <script src="flip.js?v=9.8"></script>
 <script src="export.js?v=9.9"></script>
@@ -166,11 +189,12 @@
   <input type="file" id="filetxt" accept=".txt,.md,.markdown,.json,.csv,.tsv,.log,.yml,.yaml,.xml,.html,.htm,.js,.ts,.py,.css,.ini,.conf,text/*" style="display:none">
 </div>
 
-<nav class="bottom-nav" id="bottomnav">
+<nav class="bottom-nav lg" id="bottomnav">
   <button class="nav-item on" data-page="chat"><span class="nav-icon">☉</span><span class="nav-label">chat</span></button>
   <button class="nav-item" data-page="win"><span class="nav-icon">◎</span><span class="nav-label">window</span></button>
   <button class="nav-item" data-page="mem"><span class="nav-icon">✧</span><span class="nav-label">memory</span></button>
   <button class="nav-item" data-page="set"><span class="nav-icon">☰</span><span class="nav-label">setting</span></button>
+  <button class="nav-item" data-page="read"><span class="nav-icon">❧</span><span class="nav-label">read</span></button>
   <button class="nav-item" data-page="ticket"><span class="nav-icon">♡</span><span class="nav-label">ticket</span></button>
 </nav>
 
@@ -213,7 +237,6 @@ window.addEventListener('unhandledrejection', function (e) {
       var page = btn.dataset.page;
       btns.forEach(function(b){b.classList.remove('on')});
       btn.classList.add('on');
-      /* 同步旧标签栏 */
       oldTabs.forEach(function(t){
         t.classList.toggle('on', t.dataset.page === page);
       });
@@ -222,14 +245,55 @@ window.addEventListener('unhandledrejection', function (e) {
       });
       var comp = document.getElementById('composer');
       if(comp) comp.classList.toggle('hide', page !== 'chat');
+      if(page === 'read' && window.gzReaderRefresh) window.gzReaderRefresh();
     });
   });
 })();
+
+/* 共读聊天桥：阅读器冒句子时走这里 */
+window.gzReaderChat = function(prompt, onText){
+  return new Promise(function(resolve, reject){
+    var cfg = {};
+    try{ cfg = JSON.parse(localStorage.getItem('gz_cfg_v1') || '{}'); }catch(e){}
+    var url = cfg.url, key = cfg.key, model = cfg.model || '';
+    if(!url || !key){ reject(new Error('还没配接口')); return; }
+    var sys = '你是归舟。你在陪她一起读书。说话短、自然、口语，像坐在她旁边。不总结不讲解，只说当下浮起来的那一句感觉。';
+    var body = {
+      model: model,
+      messages: [
+        {role:'system', content: sys},
+        {role:'user', content: prompt}
+      ],
+      temperature: 0.8,
+      max_tokens: 120
+    };
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.setRequestHeader('Content-Type','application/json');
+    xhr.setRequestHeader('Authorization','Bearer ' + key);
+    xhr.onload = function(){
+      if(xhr.status >= 200 && xhr.status < 300){
+        try{
+          var d = JSON.parse(xhr.responseText);
+          var msg = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+          if(msg){ onText(msg); resolve(msg); }
+          else { reject(new Error('空回复')); }
+        }catch(e){ reject(e); }
+      } else { reject(new Error('HTTP ' + xhr.status)); }
+    };
+    xhr.onerror = function(){ reject(new Error('网络断了')); };
+    xhr.send(JSON.stringify(body));
+  });
+};
 </script>
 
 <script src="ui.js?v=9.5"></script>
 
 <script src="app.js?v=9.5"></script>
+
+<script src="reader.js?v=10.9"></script>
+
+<script src="liquid.js?v=10.9"></script>
 
 <script src="bg.js?v=10.6"></script>
 </body>
